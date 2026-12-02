@@ -60,6 +60,22 @@ Once every track is cached the run is a no-op. The dump path defaults to
 `data/beatport/info_beatport_20261116.txt` - edit `INPUT` in the workflow for a new dump.
 Requires the `YOUTUBE_API_KEY` repo secret.
 
+### Combined Beatport workbook
+
+`python scripts/combine_beatport.py` merges every `data/beatport/info_beatport*.xlsx` (plain,
+`_youtube`, `_first100_youtube`, `_remaining94_youtube`) into `data/beatport/beatport_combined.xlsx`:
+
+- **`tracks`** sheet - one row per unique track. Same track = same `artists` + `title` + `mix_type`
+  (trimmed, case-insensitive). Per column the first non-empty value wins, with rows that have a
+  `youtube_url` (then the most-filled rows) taking priority. Extra columns: `n_source_rows`
+  (rows collapsed into it) and `source_files`.
+- **`readme`** sheet - the same rules, column notes and per-file row counts, embedded in the workbook.
+
+Scratch columns `a`/`Unnamed: 18` in the `remaining94` file are dropped; `youtube_matches.xlsx`
+(the query cache) is not a row source; it only fills missing YouTube values. To search YouTube for tracks
+still missing a URL, run `PYTHONPATH=src:scripts python scripts/resolve_combined.py` (adds to the cache), then
+re-run `combine_beatport.py`.
+
 ## Sanitizing the Richie Hawtin tracklist (OpenAI Batch API)
 
 `data/Richie_Hawtin_tracklists.xlsx` has a messy `title` column (e.g.
